@@ -1,0 +1,44 @@
+{
+  "version": "0.1.0",
+  "mobs": [
+    {
+      "id": "BASIC",
+      "name": "Basic",
+      "baseStats": {
+        "hp": 10,
+        "speed": 1.5,
+        "damage": 5,
+        "xpValue": 1,
+        "cashValue": 1,
+        "collisionRadius": 0.3
+      },
+      "behavior": "CHASE"
+    },
+    {
+      "id": "FAST",
+      "name": "Fast",
+      "baseStats": {
+        "hp": 6,
+        "speed": 3.0,
+        "damage": 3,
+        "xpValue": 1,
+        "cashValue": 1,
+        "collisionRadius": 0.3
+      },
+      "behavior": "CHASE"
+    },
+    {
+      "id": "MEATY",
+      "name": "Meaty",
+      "baseStats": {
+        "hp": 30,
+        "speed": 1.0,
+        "damage": 8,
+        "xpValue": 3,
+        "cashValue": 2,
+        "collisionRadius": 0.5
+      },
+      "behavior": "CHASE"
+    }
+  ]
+}

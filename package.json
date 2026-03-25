@@ -1,0 +1,24 @@
+{
+  "name": "claude-code-game-studios",
+  "version": "0.1.0",
+  "description": "Bullet heaven game built with PixiJS 8 + TypeScript",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pixi.js": "^8.6.6",
+    "howler": "^2.2.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.2.4",
+    "vitest": "^2.1.8",
+    "@types/howler": "^2.2.12"
+  }
+}

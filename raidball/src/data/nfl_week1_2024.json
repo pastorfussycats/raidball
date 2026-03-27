@@ -1,0 +1,415 @@
+{
+  "week": 1,
+  "season": 2024,
+  "games": [
+    {
+      "id": "game_001",
+      "home_team": "Kansas City Chiefs",
+      "away_team": "Baltimore Ravens",
+      "home_color": "#E31837",
+      "away_color": "#241773",
+      "final_score": "27-20",
+      "boss_name": "The Iron Warden",
+      "boss_color": "#241773",
+      "boss_hp": 1000,
+      "players": [
+        {
+          "id": "player_mahomes",
+          "name": "P. Mahomes",
+          "team": "Kansas City Chiefs",
+          "position": "QB",
+          "raid_point_cost": 6,
+          "final_stats": {
+            "passing_yards": 291,
+            "passing_tds": 1,
+            "interceptions": 0,
+            "rushing_yards": 24
+          },
+          "scoring_events": [
+            { "time_seconds": 180, "type": "passing_yards_25", "damage": 1, "description": "Mahomes 28yd strike — HIT!" },
+            { "time_seconds": 340, "type": "passing_yards_25", "damage": 1, "description": "Mahomes finds Rice for 32yds — HIT!" },
+            { "time_seconds": 520, "type": "passing_yards_25", "damage": 1, "description": "Mahomes 26yd dart over the middle — HIT!" },
+            { "time_seconds": 680, "type": "passing_td", "damage": 6, "description": "Mahomes TD pass to Worthy — CRITICAL STRIKE!" },
+            { "time_seconds": 900, "type": "passing_yards_25", "damage": 1, "description": "Mahomes 30yd bomb downfield — HIT!" },
+            { "time_seconds": 1080, "type": "passing_yards_25", "damage": 1, "description": "Mahomes scrambles, finds Kelce 27yds — HIT!" },
+            { "time_seconds": 1320, "type": "passing_yards_25", "damage": 1, "description": "Mahomes 25yd pass — HIT!" },
+            { "time_seconds": 1500, "type": "passing_yards_25", "damage": 1, "description": "Mahomes late drive 33yd gain — HIT!" },
+            { "time_seconds": 1620, "type": "passing_yards_25", "damage": 1, "description": "Mahomes 29yd to Kelce — HIT!" },
+            { "time_seconds": 1740, "type": "passing_yards_25", "damage": 1, "description": "Mahomes 35yd dagger — HIT!" },
+            { "time_seconds": 1800, "type": "passing_yards_25", "damage": 1, "description": "Mahomes 26yd final push — HIT!" }
+          ]
+        },
+        {
+          "id": "player_kelce",
+          "name": "T. Kelce",
+          "team": "Kansas City Chiefs",
+          "position": "TE",
+          "raid_point_cost": 5,
+          "final_stats": {
+            "receiving_yards": 89,
+            "receiving_tds": 0,
+            "receptions": 9
+          },
+          "scoring_events": [
+            { "time_seconds": 240, "type": "receiving_yards_10", "damage": 1, "description": "Kelce 14yd catch — HIT!" },
+            { "time_seconds": 480, "type": "receiving_yards_10", "damage": 1, "description": "Kelce 12yd crossing route — HIT!" },
+            { "time_seconds": 720, "type": "receiving_yards_10", "damage": 1, "description": "Kelce 11yd gain — HIT!" },
+            { "time_seconds": 960, "type": "receiving_yards_10", "damage": 1, "description": "Kelce 16yd seam route — HIT!" },
+            { "time_seconds": 1200, "type": "receiving_yards_10", "damage": 1, "description": "Kelce 13yd chain mover — HIT!" },
+            { "time_seconds": 1440, "type": "receiving_yards_10", "damage": 1, "description": "Kelce 10yd over the middle — HIT!" },
+            { "time_seconds": 1680, "type": "receiving_yards_10", "damage": 1, "description": "Kelce 13yd late grab — HIT!" }
+          ]
+        },
+        {
+          "id": "player_isiah_pacheco",
+          "name": "I. Pacheco",
+          "team": "Kansas City Chiefs",
+          "position": "RB",
+          "raid_point_cost": 4,
+          "final_stats": {
+            "rushing_yards": 71,
+            "rushing_tds": 1,
+            "receiving_yards": 12
+          },
+          "scoring_events": [
+            { "time_seconds": 300, "type": "rushing_yards_10", "damage": 1, "description": "Pacheco 14yd burst — HIT!" },
+            { "time_seconds": 600, "type": "rushing_yards_10", "damage": 1, "description": "Pacheco 11yd gain — HIT!" },
+            { "time_seconds": 840, "type": "rushing_td", "damage": 6, "description": "Pacheco 5yd TD run — CRITICAL STRIKE!" },
+            { "time_seconds": 1100, "type": "rushing_yards_10", "damage": 1, "description": "Pacheco 12yd cutback — HIT!" },
+            { "time_seconds": 1380, "type": "rushing_yards_10", "damage": 1, "description": "Pacheco 10yd power run — HIT!" },
+            { "time_seconds": 1560, "type": "rushing_yards_10", "damage": 1, "description": "Pacheco 14yd run — HIT!" },
+            { "time_seconds": 1700, "type": "rushing_yards_10", "damage": 1, "description": "Pacheco 10yd — HIT!" }
+          ]
+        },
+        {
+          "id": "player_worthy",
+          "name": "X. Worthy",
+          "team": "Kansas City Chiefs",
+          "position": "WR",
+          "raid_point_cost": 3,
+          "final_stats": {
+            "receiving_yards": 47,
+            "receiving_tds": 1,
+            "receptions": 3
+          },
+          "scoring_events": [
+            { "time_seconds": 420, "type": "receiving_yards_10", "damage": 1, "description": "Worthy 21yd catch — HIT!" },
+            { "time_seconds": 680, "type": "receiving_td", "damage": 6, "description": "Worthy 15yd TD catch — CRITICAL STRIKE!" },
+            { "time_seconds": 1260, "type": "receiving_yards_10", "damage": 1, "description": "Worthy 16yd deep ball — HIT!" }
+          ]
+        },
+        {
+          "id": "player_lamar",
+          "name": "L. Jackson",
+          "team": "Baltimore Ravens",
+          "position": "QB",
+          "raid_point_cost": 6,
+          "final_stats": {
+            "passing_yards": 273,
+            "passing_tds": 1,
+            "interceptions": 0,
+            "rushing_yards": 122,
+            "rushing_tds": 1
+          },
+          "scoring_events": [
+            { "time_seconds": 200, "type": "passing_yards_25", "damage": 1, "description": "Jackson 30yd pass — HIT!" },
+            { "time_seconds": 380, "type": "rushing_yards_10", "damage": 1, "description": "Jackson 15yd scramble — HIT!" },
+            { "time_seconds": 560, "type": "passing_yards_25", "damage": 1, "description": "Jackson 28yd strike to Flowers — HIT!" },
+            { "time_seconds": 700, "type": "rushing_yards_10", "damage": 1, "description": "Jackson 22yd designed run — HIT!" },
+            { "time_seconds": 850, "type": "rushing_td", "damage": 6, "description": "Jackson 8yd rushing TD — CRITICAL STRIKE!" },
+            { "time_seconds": 1000, "type": "passing_yards_25", "damage": 1, "description": "Jackson 27yd dart — HIT!" },
+            { "time_seconds": 1150, "type": "passing_td", "damage": 6, "description": "Jackson 35yd TD to Flowers — CRITICAL STRIKE!" },
+            { "time_seconds": 1300, "type": "rushing_yards_10", "damage": 1, "description": "Jackson 18yd run — HIT!" },
+            { "time_seconds": 1450, "type": "passing_yards_25", "damage": 1, "description": "Jackson 33yd bomb — HIT!" },
+            { "time_seconds": 1580, "type": "rushing_yards_10", "damage": 1, "description": "Jackson 12yd scramble — HIT!" },
+            { "time_seconds": 1700, "type": "100_rushing_bonus", "damage": 3, "description": "Jackson 100+ rushing yards — BONUS DAMAGE!" },
+            { "time_seconds": 1750, "type": "passing_yards_25", "damage": 1, "description": "Jackson 26yd gain — HIT!" },
+            { "time_seconds": 1820, "type": "passing_yards_25", "damage": 1, "description": "Jackson 29yd pass — HIT!" },
+            { "time_seconds": 1850, "type": "rushing_yards_10", "damage": 1, "description": "Jackson 14yd final drive run — HIT!" }
+          ]
+        },
+        {
+          "id": "player_henry",
+          "name": "D. Henry",
+          "team": "Baltimore Ravens",
+          "position": "RB",
+          "raid_point_cost": 5,
+          "final_stats": {
+            "rushing_yards": 46,
+            "rushing_tds": 0,
+            "receiving_yards": 8
+          },
+          "scoring_events": [
+            { "time_seconds": 260, "type": "rushing_yards_10", "damage": 1, "description": "Henry 12yd run — HIT!" },
+            { "time_seconds": 540, "type": "rushing_yards_10", "damage": 1, "description": "Henry 11yd gain — HIT!" },
+            { "time_seconds": 820, "type": "rushing_yards_10", "damage": 1, "description": "Henry 13yd power rush — HIT!" },
+            { "time_seconds": 1400, "type": "rushing_yards_10", "damage": 1, "description": "Henry 10yd run — HIT!" }
+          ]
+        },
+        {
+          "id": "player_flowers",
+          "name": "Z. Flowers",
+          "team": "Baltimore Ravens",
+          "position": "WR",
+          "raid_point_cost": 4,
+          "final_stats": {
+            "receiving_yards": 96,
+            "receiving_tds": 1,
+            "receptions": 6
+          },
+          "scoring_events": [
+            { "time_seconds": 320, "type": "receiving_yards_10", "damage": 1, "description": "Flowers 18yd catch — HIT!" },
+            { "time_seconds": 560, "type": "receiving_yards_10", "damage": 1, "description": "Flowers 22yd gain — HIT!" },
+            { "time_seconds": 800, "type": "receiving_yards_10", "damage": 1, "description": "Flowers 15yd over middle — HIT!" },
+            { "time_seconds": 1050, "type": "receiving_yards_10", "damage": 1, "description": "Flowers 14yd catch — HIT!" },
+            { "time_seconds": 1150, "type": "receiving_td", "damage": 6, "description": "Flowers 35yd TD — CRITICAL STRIKE!" },
+            { "time_seconds": 1500, "type": "receiving_yards_10", "damage": 1, "description": "Flowers 12yd gain — HIT!" }
+          ]
+        },
+        {
+          "id": "player_tucker",
+          "name": "J. Tucker",
+          "team": "Baltimore Ravens",
+          "position": "K",
+          "raid_point_cost": 2,
+          "final_stats": {
+            "field_goals": 2,
+            "extra_points": 2
+          },
+          "scoring_events": [
+            { "time_seconds": 450, "type": "field_goal", "damage": 2, "description": "Tucker 42yd field goal — RANGED STRIKE!" },
+            { "time_seconds": 1350, "type": "field_goal", "damage": 2, "description": "Tucker 38yd field goal — RANGED STRIKE!" }
+          ]
+        },
+        {
+          "id": "player_butker",
+          "name": "H. Butker",
+          "team": "Kansas City Chiefs",
+          "position": "K",
+          "raid_point_cost": 2,
+          "final_stats": {
+            "field_goals": 2,
+            "extra_points": 3
+          },
+          "scoring_events": [
+            { "time_seconds": 500, "type": "field_goal", "damage": 2, "description": "Butker 44yd field goal — RANGED STRIKE!" },
+            { "time_seconds": 1480, "type": "field_goal", "damage": 2, "description": "Butker 31yd field goal — RANGED STRIKE!" }
+          ]
+        }
+      ],
+      "quests": [
+        { "id": "quest_mahomes_td", "description": "P. Mahomes throws 1+ TD", "condition_type": "player_stat_over", "player_id": "player_mahomes", "stat": "passing_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_jackson_rush_80", "description": "L. Jackson rushes for 80+ yards", "condition_type": "player_stat_over", "player_id": "player_lamar", "stat": "rushing_yards", "threshold": 80, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": true },
+        { "id": "quest_henry_td", "description": "D. Henry scores a rushing TD", "condition_type": "player_stat_over", "player_id": "player_henry", "stat": "rushing_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": false },
+        { "id": "quest_over_44", "description": "Game total OVER 44.5 points", "condition_type": "total_over", "threshold": 44.5, "actual_total": 47, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": true },
+        { "id": "quest_under_44", "description": "Game total UNDER 44.5 points", "condition_type": "total_under", "threshold": 44.5, "actual_total": 47, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": false },
+        { "id": "quest_chiefs_win", "description": "Chiefs win the game", "condition_type": "team_wins", "team": "Kansas City Chiefs", "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_flowers_td", "description": "Z. Flowers scores 1+ TD", "condition_type": "player_stat_over", "player_id": "player_flowers", "stat": "receiving_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_kelce_80", "description": "T. Kelce goes over 80 receiving yards", "condition_type": "player_stat_over", "player_id": "player_kelce", "stat": "receiving_yards", "threshold": 80, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_mahomes_2td", "description": "P. Mahomes throws 2+ TDs", "condition_type": "player_stat_over", "player_id": "player_mahomes", "stat": "passing_tds", "threshold": 2, "raid_point_cost": 4, "bonus_damage": 15, "bonus_xp": 100, "result": false },
+        { "id": "quest_jackson_td_pass", "description": "L. Jackson throws 1+ TD pass", "condition_type": "player_stat_over", "player_id": "player_lamar", "stat": "passing_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true }
+      ]
+    },
+    {
+      "id": "game_002",
+      "home_team": "Philadelphia Eagles",
+      "away_team": "Green Bay Packers",
+      "home_color": "#004C54",
+      "away_color": "#203731",
+      "final_score": "34-29",
+      "boss_name": "The Tundra Beast",
+      "boss_color": "#203731",
+      "boss_hp": 1000,
+      "players": [
+        {
+          "id": "player_hurts",
+          "name": "J. Hurts",
+          "team": "Philadelphia Eagles",
+          "position": "QB",
+          "raid_point_cost": 6,
+          "final_stats": {
+            "passing_yards": 278,
+            "passing_tds": 2,
+            "interceptions": 0,
+            "rushing_yards": 33,
+            "rushing_tds": 1
+          },
+          "scoring_events": [
+            { "time_seconds": 160, "type": "passing_yards_25", "damage": 1, "description": "Hurts 29yd pass to Smith — HIT!" },
+            { "time_seconds": 350, "type": "rushing_yards_10", "damage": 1, "description": "Hurts 15yd scramble — HIT!" },
+            { "time_seconds": 500, "type": "passing_td", "damage": 6, "description": "Hurts 22yd TD to A.J. Brown — CRITICAL STRIKE!" },
+            { "time_seconds": 700, "type": "passing_yards_25", "damage": 1, "description": "Hurts 31yd strike — HIT!" },
+            { "time_seconds": 920, "type": "rushing_td", "damage": 6, "description": "Hurts 3yd QB sneak TD — CRITICAL STRIKE!" },
+            { "time_seconds": 1100, "type": "passing_yards_25", "damage": 1, "description": "Hurts 28yd gain — HIT!" },
+            { "time_seconds": 1300, "type": "passing_td", "damage": 6, "description": "Hurts 18yd TD to Smith — CRITICAL STRIKE!" },
+            { "time_seconds": 1500, "type": "passing_yards_25", "damage": 1, "description": "Hurts 33yd bomb — HIT!" },
+            { "time_seconds": 1650, "type": "passing_yards_25", "damage": 1, "description": "Hurts 27yd pass — HIT!" },
+            { "time_seconds": 1780, "type": "passing_yards_25", "damage": 1, "description": "Hurts 26yd late drive — HIT!" },
+            { "time_seconds": 1830, "type": "rushing_yards_10", "damage": 1, "description": "Hurts 12yd run — HIT!" },
+            { "time_seconds": 1860, "type": "passing_yards_25", "damage": 1, "description": "Hurts 30yd final strike — HIT!" }
+          ]
+        },
+        {
+          "id": "player_barkley",
+          "name": "S. Barkley",
+          "team": "Philadelphia Eagles",
+          "position": "RB",
+          "raid_point_cost": 5,
+          "final_stats": {
+            "rushing_yards": 109,
+            "rushing_tds": 2,
+            "receiving_yards": 23
+          },
+          "scoring_events": [
+            { "time_seconds": 220, "type": "rushing_yards_10", "damage": 1, "description": "Barkley 18yd run — HIT!" },
+            { "time_seconds": 440, "type": "rushing_yards_10", "damage": 1, "description": "Barkley 15yd burst — HIT!" },
+            { "time_seconds": 640, "type": "rushing_td", "damage": 6, "description": "Barkley 11yd TD run — CRITICAL STRIKE!" },
+            { "time_seconds": 880, "type": "rushing_yards_10", "damage": 1, "description": "Barkley 14yd gain — HIT!" },
+            { "time_seconds": 1050, "type": "rushing_yards_10", "damage": 1, "description": "Barkley 12yd cutback — HIT!" },
+            { "time_seconds": 1250, "type": "rushing_yards_10", "damage": 1, "description": "Barkley 16yd power run — HIT!" },
+            { "time_seconds": 1420, "type": "rushing_td", "damage": 6, "description": "Barkley 2yd TD plunge — CRITICAL STRIKE!" },
+            { "time_seconds": 1580, "type": "rushing_yards_10", "damage": 1, "description": "Barkley 11yd run — HIT!" },
+            { "time_seconds": 1700, "type": "100_rushing_bonus", "damage": 3, "description": "Barkley 100+ rushing yards — BONUS DAMAGE!" },
+            { "time_seconds": 1780, "type": "rushing_yards_10", "damage": 1, "description": "Barkley 13yd final push — HIT!" }
+          ]
+        },
+        {
+          "id": "player_ajbrown",
+          "name": "A.J. Brown",
+          "team": "Philadelphia Eagles",
+          "position": "WR",
+          "raid_point_cost": 5,
+          "final_stats": {
+            "receiving_yards": 119,
+            "receiving_tds": 1,
+            "receptions": 5
+          },
+          "scoring_events": [
+            { "time_seconds": 280, "type": "receiving_yards_10", "damage": 1, "description": "Brown 32yd deep catch — HIT!" },
+            { "time_seconds": 500, "type": "receiving_td", "damage": 6, "description": "Brown 22yd TD — CRITICAL STRIKE!" },
+            { "time_seconds": 780, "type": "receiving_yards_10", "damage": 1, "description": "Brown 28yd gain — HIT!" },
+            { "time_seconds": 1020, "type": "receiving_yards_10", "damage": 1, "description": "Brown 19yd catch — HIT!" },
+            { "time_seconds": 1350, "type": "receiving_yards_10", "damage": 1, "description": "Brown 21yd — HIT!" },
+            { "time_seconds": 1600, "type": "100_receiving_bonus", "damage": 3, "description": "Brown 100+ receiving yards — BONUS DAMAGE!" },
+            { "time_seconds": 1750, "type": "receiving_yards_10", "damage": 1, "description": "Brown 19yd late grab — HIT!" }
+          ]
+        },
+        {
+          "id": "player_devonta",
+          "name": "D. Smith",
+          "team": "Philadelphia Eagles",
+          "position": "WR",
+          "raid_point_cost": 4,
+          "final_stats": {
+            "receiving_yards": 84,
+            "receiving_tds": 1,
+            "receptions": 7
+          },
+          "scoring_events": [
+            { "time_seconds": 300, "type": "receiving_yards_10", "damage": 1, "description": "Smith 14yd catch — HIT!" },
+            { "time_seconds": 580, "type": "receiving_yards_10", "damage": 1, "description": "Smith 18yd gain — HIT!" },
+            { "time_seconds": 860, "type": "receiving_yards_10", "damage": 1, "description": "Smith 12yd over middle — HIT!" },
+            { "time_seconds": 1100, "type": "receiving_yards_10", "damage": 1, "description": "Smith 16yd — HIT!" },
+            { "time_seconds": 1300, "type": "receiving_td", "damage": 6, "description": "Smith 18yd TD catch — CRITICAL STRIKE!" },
+            { "time_seconds": 1520, "type": "receiving_yards_10", "damage": 1, "description": "Smith 14yd — HIT!" }
+          ]
+        },
+        {
+          "id": "player_love",
+          "name": "J. Love",
+          "team": "Green Bay Packers",
+          "position": "QB",
+          "raid_point_cost": 5,
+          "final_stats": {
+            "passing_yards": 260,
+            "passing_tds": 2,
+            "interceptions": 1
+          },
+          "scoring_events": [
+            { "time_seconds": 190, "type": "passing_yards_25", "damage": 1, "description": "Love 27yd pass — HIT!" },
+            { "time_seconds": 400, "type": "passing_td", "damage": 6, "description": "Love 35yd TD to Reed — CRITICAL STRIKE!" },
+            { "time_seconds": 620, "type": "passing_yards_25", "damage": 1, "description": "Love 30yd gain — HIT!" },
+            { "time_seconds": 810, "type": "interception", "damage": -4, "description": "Love INT — CURSED!" },
+            { "time_seconds": 1000, "type": "passing_yards_25", "damage": 1, "description": "Love 28yd — HIT!" },
+            { "time_seconds": 1200, "type": "passing_yards_25", "damage": 1, "description": "Love 32yd strike — HIT!" },
+            { "time_seconds": 1400, "type": "passing_td", "damage": 6, "description": "Love 22yd TD to Doubs — CRITICAL STRIKE!" },
+            { "time_seconds": 1560, "type": "passing_yards_25", "damage": 1, "description": "Love 26yd pass — HIT!" },
+            { "time_seconds": 1720, "type": "passing_yards_25", "damage": 1, "description": "Love 29yd — HIT!" },
+            { "time_seconds": 1820, "type": "passing_yards_25", "damage": 1, "description": "Love 31yd late — HIT!" }
+          ]
+        },
+        {
+          "id": "player_jacobs",
+          "name": "J. Jacobs",
+          "team": "Green Bay Packers",
+          "position": "RB",
+          "raid_point_cost": 4,
+          "final_stats": {
+            "rushing_yards": 84,
+            "rushing_tds": 1,
+            "receiving_yards": 18
+          },
+          "scoring_events": [
+            { "time_seconds": 250, "type": "rushing_yards_10", "damage": 1, "description": "Jacobs 14yd run — HIT!" },
+            { "time_seconds": 480, "type": "rushing_yards_10", "damage": 1, "description": "Jacobs 12yd gain — HIT!" },
+            { "time_seconds": 740, "type": "rushing_td", "damage": 6, "description": "Jacobs 3yd TD plunge — CRITICAL STRIKE!" },
+            { "time_seconds": 1050, "type": "rushing_yards_10", "damage": 1, "description": "Jacobs 15yd run — HIT!" },
+            { "time_seconds": 1350, "type": "rushing_yards_10", "damage": 1, "description": "Jacobs 11yd — HIT!" },
+            { "time_seconds": 1580, "type": "rushing_yards_10", "damage": 1, "description": "Jacobs 10yd run — HIT!" },
+            { "time_seconds": 1760, "type": "rushing_yards_10", "damage": 1, "description": "Jacobs 12yd final push — HIT!" },
+            { "time_seconds": 1830, "type": "rushing_yards_10", "damage": 1, "description": "Jacobs 10yd — HIT!" }
+          ]
+        },
+        {
+          "id": "player_reed",
+          "name": "J. Reed",
+          "team": "Green Bay Packers",
+          "position": "WR",
+          "raid_point_cost": 3,
+          "final_stats": {
+            "receiving_yards": 72,
+            "receiving_tds": 1,
+            "receptions": 4
+          },
+          "scoring_events": [
+            { "time_seconds": 310, "type": "receiving_yards_10", "damage": 1, "description": "Reed 22yd catch — HIT!" },
+            { "time_seconds": 400, "type": "receiving_td", "damage": 6, "description": "Reed 35yd TD — CRITICAL STRIKE!" },
+            { "time_seconds": 900, "type": "receiving_yards_10", "damage": 1, "description": "Reed 18yd — HIT!" },
+            { "time_seconds": 1500, "type": "receiving_yards_10", "damage": 1, "description": "Reed 12yd late grab — HIT!" }
+          ]
+        },
+        {
+          "id": "player_doubs",
+          "name": "R. Doubs",
+          "team": "Green Bay Packers",
+          "position": "WR",
+          "raid_point_cost": 3,
+          "final_stats": {
+            "receiving_yards": 58,
+            "receiving_tds": 1,
+            "receptions": 5
+          },
+          "scoring_events": [
+            { "time_seconds": 360, "type": "receiving_yards_10", "damage": 1, "description": "Doubs 16yd catch — HIT!" },
+            { "time_seconds": 660, "type": "receiving_yards_10", "damage": 1, "description": "Doubs 14yd gain — HIT!" },
+            { "time_seconds": 1060, "type": "receiving_yards_10", "damage": 1, "description": "Doubs 12yd — HIT!" },
+            { "time_seconds": 1400, "type": "receiving_td", "damage": 6, "description": "Doubs 22yd TD — CRITICAL STRIKE!" },
+            { "time_seconds": 1680, "type": "receiving_yards_10", "damage": 1, "description": "Doubs 16yd — HIT!" }
+          ]
+        }
+      ],
+      "quests": [
+        { "id": "quest_hurts_2td", "description": "J. Hurts throws 2+ TDs", "condition_type": "player_stat_over", "player_id": "player_hurts", "stat": "passing_tds", "threshold": 2, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": true },
+        { "id": "quest_barkley_100", "description": "S. Barkley rushes for 100+ yards", "condition_type": "player_stat_over", "player_id": "player_barkley", "stat": "rushing_yards", "threshold": 100, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": true },
+        { "id": "quest_barkley_td", "description": "S. Barkley scores 1+ rushing TD", "condition_type": "player_stat_over", "player_id": "player_barkley", "stat": "rushing_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_brown_td", "description": "A.J. Brown scores 1+ TD", "condition_type": "player_stat_over", "player_id": "player_ajbrown", "stat": "receiving_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_over_58", "description": "Game total OVER 58.5 points", "condition_type": "total_over", "threshold": 58.5, "actual_total": 63, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": true },
+        { "id": "quest_under_58", "description": "Game total UNDER 58.5 points", "condition_type": "total_under", "threshold": 58.5, "actual_total": 63, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": false },
+        { "id": "quest_eagles_win", "description": "Eagles win the game", "condition_type": "team_wins", "team": "Philadelphia Eagles", "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_love_2td", "description": "J. Love throws 2+ TDs", "condition_type": "player_stat_over", "player_id": "player_love", "stat": "passing_tds", "threshold": 2, "raid_point_cost": 3, "bonus_damage": 10, "bonus_xp": 75, "result": true },
+        { "id": "quest_jacobs_td", "description": "J. Jacobs scores 1+ rushing TD", "condition_type": "player_stat_over", "player_id": "player_jacobs", "stat": "rushing_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true },
+        { "id": "quest_hurts_rush_td", "description": "J. Hurts scores a rushing TD", "condition_type": "player_stat_over", "player_id": "player_hurts", "stat": "rushing_tds", "threshold": 1, "raid_point_cost": 2, "bonus_damage": 8, "bonus_xp": 50, "result": true }
+      ]
+    }
+  ]
+}

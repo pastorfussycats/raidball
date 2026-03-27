@@ -1,0 +1,21 @@
+{
+  "gear": [
+    { "id": "gear_001", "name": "Bronze Gauntlets", "rarity": "common", "color": "#8B7355", "description": "Scratched but functional." },
+    { "id": "gear_002", "name": "Iron Helm", "rarity": "common", "color": "#8B7355", "description": "Standard issue." },
+    { "id": "gear_003", "name": "Leather Bracers", "rarity": "common", "color": "#8B7355", "description": "Worn but sturdy." },
+    { "id": "gear_004", "name": "Steel Shoulderplate", "rarity": "uncommon", "color": "#2E8B57", "description": "Forged in the stadium depths." },
+    { "id": "gear_005", "name": "Enchanted Cleat", "rarity": "uncommon", "color": "#2E8B57", "description": "Grants sure footing." },
+    { "id": "gear_006", "name": "Warden's Ring", "rarity": "uncommon", "color": "#2E8B57", "description": "Taken from a fallen boss." },
+    { "id": "gear_007", "name": "Flameguard Shield", "rarity": "rare", "color": "#4169E1", "description": "Torchlight dances across its surface." },
+    { "id": "gear_008", "name": "Phantom Jersey", "rarity": "rare", "color": "#4169E1", "description": "Number unknown. Power undeniable." },
+    { "id": "gear_009", "name": "Dragonbone Blade", "rarity": "epic", "color": "#9932CC", "description": "Humming with ancient power." },
+    { "id": "gear_010", "name": "Crown of the Raid King", "rarity": "legendary", "color": "#FFD700", "description": "Only the greatest Raiders wear this." }
+  ],
+  "drop_rates": {
+    "common": 0.50,
+    "uncommon": 0.30,
+    "rare": 0.15,
+    "epic": 0.04,
+    "legendary": 0.01
+  }
+}

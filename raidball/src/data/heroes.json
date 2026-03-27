@@ -1,0 +1,60 @@
+{
+  "heroes": [
+    {
+      "id": "warrior",
+      "name": "Warrior",
+      "type": "Melee",
+      "slots": 4,
+      "point_cost": 15,
+      "special": "+10% damage from RB weapons",
+      "special_position": "RB",
+      "special_bonus": 0.10,
+      "color": "#8B9DAF",
+      "accent": "#C0C0C0",
+      "description": "Balanced fighter. Low cost leaves room for a deep roster.",
+      "icon": "⚔️"
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "type": "Range",
+      "slots": 2,
+      "point_cost": 19,
+      "special": "+15% damage from QB weapons",
+      "special_position": "QB",
+      "special_bonus": 0.15,
+      "color": "#6B5BCD",
+      "accent": "#9B8FFF",
+      "description": "High cost, few slots — but QB damage is devastating.",
+      "icon": "🧙"
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "type": "Range",
+      "slots": 2,
+      "point_cost": 20,
+      "special": "Survives one missed Quest (heal effect)",
+      "special_position": null,
+      "special_bonus": 0,
+      "color": "#E8D44D",
+      "accent": "#FFF8DC",
+      "description": "Expensive. Only 0 points left — pure Quest build.",
+      "icon": "✝️"
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "type": "Melee",
+      "slots": 3,
+      "point_cost": 17,
+      "special": "Every 3rd scoring event crits (x2 damage)",
+      "special_position": null,
+      "special_bonus": 0,
+      "color": "#8B1A1A",
+      "accent": "#DC143C",
+      "description": "Rewards consistent scorers. Pick reliable players.",
+      "icon": "🗡️"
+    }
+  ]
+}

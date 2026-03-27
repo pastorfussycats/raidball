@@ -1,109 +1,138 @@
 /**
- * Scene Manager — state machine for game scenes with lifecycle hooks.
+ * @file scene-manager.ts
+ * Stack-based scene manager for RaidBall.
  *
- * Manages transitions between loading, gameplay, and menu scenes.
- * Supports overlays (pause menu, choice matrix) on top of active scenes.
+ * Manages a LIFO stack of IScene instances. Scenes are responsible for their
+ * own PixiJS containers; the SceneManager adds/removes them from the root stage.
  *
- * @see design/gdd/scene-manager.md
+ * Thread-safety note: PixiJS runs single-threaded in the browser. All methods
+ * are safe to call from ticker callbacks or input handlers.
+ *
+ * @example
+ * ```ts
+ * const manager = new SceneManager(app.stage);
+ * manager.replace(new MainMenuScene(app));
+ *
+ * // Inside a scene's button handler:
+ * manager.replace(new RaidArenaScene(app));
+ *
+ * // Push an overlay on top without destroying the scene below:
+ * manager.push(new PauseOverlayScene(app));
+ * manager.pop(); // resumes the scene below
+ * ```
  */
 
-/** Scene lifecycle interface */
-export interface IScene {
-  /** Called once when the scene is first created */
-  onCreate(): void;
-  /** Called when the scene becomes active */
-  onEnter(): void;
-  /** Called every frame when the scene is active */
-  onUpdate(dt: number): void;
-  /** Called when the scene is deactivated */
-  onExit(): void;
-  /** Called when the scene is destroyed */
-  onDestroy(): void;
-}
+import { Container } from 'pixi.js';
+import type { IScene, ISceneManager, SceneTransition } from './types';
 
-/**
- * Scene Manager — handles scene transitions and overlay stacking.
- *
- * Supports a single active scene and any number of overlays.
- * Scenes have full lifecycle hooks (create, enter, update, exit, destroy).
- */
-export class SceneManager {
-  private _scenes: Map<string, IScene> = new Map();
-  private _activeScene: string | null = null;
-  private _overlays: string[] = [];
+export class SceneManager implements ISceneManager {
+  /** The PixiJS container that acts as the root stage. */
+  private readonly _stage: Container;
+
+  /** LIFO stack of active scenes; top of stack is the current scene. */
+  private readonly _stack: IScene[] = [];
 
   /**
-   * Register a scene with a unique key.
+   * @param stage - Root PixiJS Container (typically `app.stage`).
    */
-  register(key: string, scene: IScene): void {
-    this._scenes.set(key, scene);
-    scene.onCreate();
+  constructor(stage: Container) {
+    this._stage = stage;
   }
 
+  // -------------------------------------------------------------------------
+  // ISceneManager implementation
+  // -------------------------------------------------------------------------
+
   /**
-   * Transition to a new scene.
-   * Exits the current scene and enters the new one.
+   * Replace the entire stack with a single new scene.
+   * All existing scenes are destroyed in reverse stack order before the new
+   * scene is initialized.
+   *
+   * @param scene - The scene to activate.
+   * @param transition - Visual transition strategy (default: 'IMMEDIATE').
    */
-  transition(key: string): void {
-    // Exit all overlays
-    for (const overlayKey of [...this._overlays].reverse()) {
-      this._getScene(overlayKey)?.onExit();
-    }
-    this._overlays = [];
-
-    // Exit current scene
-    if (this._activeScene) {
-      this._getScene(this._activeScene)?.onExit();
+  replace(scene: IScene, transition: SceneTransition = 'IMMEDIATE'): void {
+    // Destroy existing stack top-to-bottom
+    while (this._stack.length > 0) {
+      this._popAndDestroy();
     }
 
-    // Enter new scene
-    this._activeScene = key;
-    this._getScene(key)?.onEnter();
+    this._push(scene);
+
+    // TODO: implement FADE transition when animation system is available.
+    void transition;
   }
 
   /**
-   * Push an overlay on top of the current scene.
-   * The scene below continues to exist but may be paused.
+   * Push a new scene on top of the stack.
+   * The current top scene receives `onPause()` before the new scene is inited.
+   *
+   * @param scene - The scene to push.
    */
-  pushOverlay(key: string): void {
-    this._overlays.push(key);
-    this._getScene(key)?.onEnter();
+  push(scene: IScene): void {
+    const current = this._top();
+    current?.onPause?.();
+
+    this._push(scene);
   }
 
   /**
-   * Pop the topmost overlay.
+   * Pop the top scene off the stack, destroying it.
+   * The scene beneath receives `onResume()`.
+   * No-op if only one scene remains (prevents an empty stack).
    */
-  popOverlay(): void {
-    const key = this._overlays.pop();
-    if (key) {
-      this._getScene(key)?.onExit();
+  pop(): void {
+    if (this._stack.length <= 1) {
+      console.warn('[SceneManager] pop() called on a stack with ≤ 1 scene — ignoring.');
+      return;
     }
+
+    this._popAndDestroy();
+    this._top()?.onResume?.();
   }
+
+  /** The scene currently on top of the stack, or `undefined` if the stack is empty. */
+  get current(): IScene | undefined {
+    return this._top();
+  }
+
+  // -------------------------------------------------------------------------
+  // Game-loop integration
+  // -------------------------------------------------------------------------
 
   /**
-   * Update the active scene and all overlays.
+   * Forward delta-time to the active (top) scene.
+   * Call this from the PixiJS Ticker callback every frame.
+   *
+   * @param deltaSeconds - Elapsed time since last frame in seconds
+   *                       (`ticker.deltaMS / 1000`).
    */
-  update(dt: number): void {
-    if (this._activeScene) {
-      this._getScene(this._activeScene)?.onUpdate(dt);
-    }
-    for (const key of this._overlays) {
-      this._getScene(key)?.onUpdate(dt);
-    }
+  update(deltaSeconds: number): void {
+    this._top()?.update(deltaSeconds);
   }
 
-  /** Current active scene key */
-  get activeScene(): string | null {
-    return this._activeScene;
+  // -------------------------------------------------------------------------
+  // Private helpers
+  // -------------------------------------------------------------------------
+
+  /** Push a scene, add its container to the stage, call init. */
+  private _push(scene: IScene): void {
+    this._stack.push(scene);
+    this._stage.addChild(scene.container);
+    scene.init(this);
   }
 
-  /** Whether an overlay is active */
-  get hasOverlay(): boolean {
-    return this._overlays.length > 0;
+  /** Pop the top scene, remove its container from the stage, destroy it. */
+  private _popAndDestroy(): void {
+    const scene = this._stack.pop();
+    if (scene === undefined) return;
+
+    this._stage.removeChild(scene.container);
+    scene.destroy();
   }
 
-  /** Get a scene by key */
-  private _getScene(key: string): IScene | undefined {
-    return this._scenes.get(key);
+  /** Return the top of the stack without mutating it. */
+  private _top(): IScene | undefined {
+    return this._stack[this._stack.length - 1];
   }
 }

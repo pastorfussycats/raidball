@@ -1306,7 +1306,10 @@ export class RaidArenaScene implements IScene {
     btnBg.on('pointerover', () => { btnBg.tint = 0xddbb00; });
     btnBg.on('pointerout', () => { btnBg.tint = 0xffffff; });
 
-    // Lay over the HUD container so it sits on top of everything
+    // Lay over the HUD container so it sits on top of everything.
+    // eventMode='static' required so the overlay container itself participates
+    // in hit-testing, ensuring child buttons receive pointer events.
+    overlay.eventMode = 'static';
     this.container.addChild(overlay);
 
     this._pushEventFeedLine(win ? '*** RAID COMPLETE ***' : '*** RAID FAILED ***');

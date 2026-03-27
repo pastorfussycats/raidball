@@ -71,28 +71,28 @@ interface WaveTemplate {
 }
 
 const EARLY_TEMPLATES: readonly WaveTemplate[] = [
-  { mobType: 'SMALL', count: 6, hpTotal: 6 * 500, phase: 'EARLY' },
-  { mobType: 'SMALL', count: 8, hpTotal: 8 * 500, phase: 'EARLY' },
-  { mobType: 'SMALL', count: 10, hpTotal: 10 * 500, phase: 'EARLY' },
-  { mobType: 'MEDIUM', count: 4, hpTotal: 4 * 1200, phase: 'EARLY' },
-  { mobType: 'MEDIUM', count: 6, hpTotal: 6 * 1200, phase: 'EARLY' },
+  { mobType: 'SMALL', count: 6,  hpTotal: 6  * MOB_HP['SMALL'],  phase: 'EARLY' },
+  { mobType: 'SMALL', count: 8,  hpTotal: 8  * MOB_HP['SMALL'],  phase: 'EARLY' },
+  { mobType: 'SMALL', count: 10, hpTotal: 10 * MOB_HP['SMALL'],  phase: 'EARLY' },
+  { mobType: 'MEDIUM', count: 4, hpTotal: 4  * MOB_HP['MEDIUM'], phase: 'EARLY' },
+  { mobType: 'MEDIUM', count: 6, hpTotal: 6  * MOB_HP['MEDIUM'], phase: 'EARLY' },
 ];
 
 const MID_TEMPLATES: readonly WaveTemplate[] = [
-  { mobType: 'MEDIUM', count: 8, hpTotal: 8 * 1200, phase: 'MID' },
-  { mobType: 'MEDIUM', count: 10, hpTotal: 10 * 1200, phase: 'MID' },
-  { mobType: 'LARGE', count: 2, hpTotal: 2 * 3500, phase: 'MID' },
-  { mobType: 'LARGE', count: 3, hpTotal: 3 * 3500, phase: 'MID' },
-  { mobType: 'SMALL', count: 16, hpTotal: 16 * 500, phase: 'MID' },
-  { mobType: 'MEDIUM', count: 12, hpTotal: 12 * 1200, phase: 'MID' },
+  { mobType: 'MEDIUM', count: 8,  hpTotal: 8  * MOB_HP['MEDIUM'], phase: 'MID' },
+  { mobType: 'MEDIUM', count: 10, hpTotal: 10 * MOB_HP['MEDIUM'], phase: 'MID' },
+  { mobType: 'LARGE',  count: 2,  hpTotal: 2  * MOB_HP['LARGE'],  phase: 'MID' },
+  { mobType: 'LARGE',  count: 3,  hpTotal: 3  * MOB_HP['LARGE'],  phase: 'MID' },
+  { mobType: 'SMALL',  count: 16, hpTotal: 16 * MOB_HP['SMALL'],  phase: 'MID' },
+  { mobType: 'MEDIUM', count: 12, hpTotal: 12 * MOB_HP['MEDIUM'], phase: 'MID' },
 ];
 
 const LATE_TEMPLATES: readonly WaveTemplate[] = [
-  { mobType: 'LARGE', count: 4, hpTotal: 4 * 3500, phase: 'LATE' },
-  { mobType: 'MEDIUM', count: 12, hpTotal: 12 * 1200, phase: 'LATE' },
-  { mobType: 'MINI_BOSS', count: 1, hpTotal: 1 * 7000, phase: 'LATE' },
-  { mobType: 'MINI_BOSS', count: 2, hpTotal: 2 * 7000, phase: 'LATE' },
-  { mobType: 'LARGE', count: 3, hpTotal: 3 * 3500, phase: 'LATE' },
+  { mobType: 'LARGE',     count: 4,  hpTotal: 4  * MOB_HP['LARGE'],     phase: 'LATE' },
+  { mobType: 'MEDIUM',    count: 12, hpTotal: 12 * MOB_HP['MEDIUM'],     phase: 'LATE' },
+  { mobType: 'MINI_BOSS', count: 1,  hpTotal: 1  * MOB_HP['MINI_BOSS'],  phase: 'LATE' },
+  { mobType: 'MINI_BOSS', count: 2,  hpTotal: 2  * MOB_HP['MINI_BOSS'],  phase: 'LATE' },
+  { mobType: 'LARGE',     count: 3,  hpTotal: 3  * MOB_HP['LARGE'],      phase: 'LATE' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -186,8 +186,9 @@ export function generateWaveSequence(cfg: WaveGenConfig): readonly WaveConfig[] 
   }
 
   // Step 2: Total mob HP pool = estimated damage × difficulty.
-  // Clamp to a minimum so there are always at least a few interesting waves.
-  const totalMobHp = Math.max(500, estimatedTotalDamage * cfg.difficulty);
+  // Minimum of 3000 ensures at least 5–8 waves even when FP data is sparse
+  // (sim-raiders, early prototype weeks, or zero-match loadouts).
+  const totalMobHp = Math.max(3000, estimatedTotalDamage * cfg.difficulty);
 
   // Step 3: Reserve finale HP
   const finaleHpBudget = totalMobHp * 0.15;

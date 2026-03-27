@@ -21,18 +21,24 @@ import type { WaveConfig, MobType, RaidEngineConfig } from './raid-engine';
 export interface WaveGenConfig {
   /** Total FP expected across all scoring events for this raid. */
   totalExpectedFp: number;
-  /** Difficulty multiplier: 0.8 = easy, 1.0 = normal, 1.2 = hard. */
+  /** Difficulty multiplier: 0.3 = easy, 0.85 = normal, 0.9 = hard. */
   difficulty: number;
   /** Number of heroes in the raid. */
   heroCount: number;
-  /** Base damage per hero per beat. */
+  /** Base damage per hero per beat (legacy field, kept for compatibility). */
   heroBaseDamage: number;
-  /** Average attack multiplier across heroes. */
+  /** Average attack multiplier across heroes (legacy field). */
   avgAttackMultiplier: number;
-  /** Raid duration in simulated seconds. */
+  /** Raid duration in simulated seconds (legacy field). */
   raidDurationSeconds: number;
   /** Beat interval in seconds. */
   beatIntervalSeconds: number;
+  /**
+   * Multiplier converting FP to damage (must match NflEventGeneratorConfig).
+   * Total hero damage = totalExpectedFp × fpToDamageFactor.
+   * If omitted, falls back to the legacy heroBaseDamage×beats formula.
+   */
+  fpToDamageFactor?: number;
   /** Boss name for the final wave label. */
   bossName: string;
   /** Random seed text for variety (e.g., raid ID). */
@@ -43,11 +49,14 @@ export interface WaveGenConfig {
 // Mob HP pools from config (must match RaidEngineConfig defaults)
 // ---------------------------------------------------------------------------
 
+// These match the RaidEngineConfig values in test-timeline.ts.
+// Heroes deal damage exclusively via NFL scoring events (FP × fpToDamageFactor).
+// A typical week has ~200 total FP × factor 10 = ~2000 total damage budget.
 const MOB_HP: Record<string, number> = {
-  SMALL: 500,
-  MEDIUM: 1200,
-  LARGE: 3500,
-  MINI_BOSS: 7000,
+  SMALL: 50,
+  MEDIUM: 100,
+  LARGE: 250,
+  MINI_BOSS: 600,
 };
 
 // ---------------------------------------------------------------------------
@@ -161,15 +170,24 @@ function seededShuffle<T>(arr: readonly T[], seed: number): T[] {
 export function generateWaveSequence(cfg: WaveGenConfig): readonly WaveConfig[] {
   const seed = simpleHash(cfg.seed ?? 'default');
 
-  // Step 1: Estimate total hero damage
-  const totalBeats = Math.floor(cfg.raidDurationSeconds / cfg.beatIntervalSeconds);
-  const damagePerBeat = cfg.heroCount * cfg.heroBaseDamage * cfg.avgAttackMultiplier;
-  const estimatedTotalDamage = damagePerBeat * totalBeats;
+  // Step 1: Estimate total hero damage.
+  // When fpToDamageFactor is provided, damage comes exclusively from NFL scoring
+  // events (FP × factor). The legacy heroBaseDamage×beats formula massively
+  // overestimates damage in the FP-driven system, so we use the FP budget directly.
+  let estimatedTotalDamage: number;
+  if (cfg.fpToDamageFactor !== undefined && cfg.fpToDamageFactor > 0) {
+    // FP-based system: totalFp × factor = total damage budget for the raid
+    estimatedTotalDamage = cfg.totalExpectedFp * cfg.fpToDamageFactor;
+  } else {
+    // Legacy fallback: uniform heroBaseDamage per beat
+    const totalBeats = Math.floor(cfg.raidDurationSeconds / cfg.beatIntervalSeconds);
+    const damagePerBeat = cfg.heroCount * cfg.heroBaseDamage * cfg.avgAttackMultiplier;
+    estimatedTotalDamage = damagePerBeat * totalBeats;
+  }
 
-  // Step 2: Total mob HP pool (scaled by FP-based difficulty)
-  // Higher FP weeks = heroes deal more damage = need more HP to absorb it
-  const fpScale = cfg.totalExpectedFp / 500; // normalize: ~500 FP = 1.0
-  const totalMobHp = estimatedTotalDamage * cfg.difficulty * Math.max(0.5, fpScale);
+  // Step 2: Total mob HP pool = estimated damage × difficulty.
+  // Clamp to a minimum so there are always at least a few interesting waves.
+  const totalMobHp = Math.max(500, estimatedTotalDamage * cfg.difficulty);
 
   // Step 3: Reserve finale HP
   const finaleHpBudget = totalMobHp * 0.15;

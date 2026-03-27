@@ -9,6 +9,8 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { IScene, ISceneManager } from '../core/types';
 import { Toast } from '../ui/toast';
+import { getGold, spendGold } from '../data/gold';
+import { getUnlockedShopHeroes, unlockShopHero } from '../data/hero-progression';
 
 // ---------------------------------------------------------------------------
 // Layout constants
@@ -38,6 +40,7 @@ const ELEMENT_COLORS: Record<string, number> = {
 // ---------------------------------------------------------------------------
 
 interface LockedHero {
+  readonly id: string;
   readonly name: string;
   readonly icon: string;
   readonly element: string;
@@ -49,15 +52,15 @@ interface LockedHero {
 }
 
 const LOCKED_HEROES: readonly LockedHero[] = [
-  { name: 'Berserker', icon: '🔥', element: 'FIRE', type: 'MELEE', weaponSlots: 6, armorSlots: 2, ability: 'Rage: +50% dmg below 30% HP', price: 25 },
-  { name: 'Assassin', icon: '🗡️', element: 'DARK', type: 'MELEE', weaponSlots: 3, armorSlots: 5, ability: 'Shadow Strike: 3x crit on kills', price: 40 },
-  { name: 'Monk', icon: '🥊', element: 'ICE', type: 'MELEE', weaponSlots: 4, armorSlots: 4, ability: 'Evasion: 25% dodge chance', price: 45 },
-  { name: 'Druid', icon: '🌿', element: 'EARTH', type: 'RANGED', weaponSlots: 5, armorSlots: 3, ability: 'Nature regen aura for allies', price: 35 },
-  { name: 'Warlock', icon: '🔮', element: 'DARK', type: 'RANGED', weaponSlots: 3, armorSlots: 5, ability: 'Soul Drain: +10% ATK per kill', price: 50 },
-  { name: 'Shaman', icon: '⚡', element: 'FIRE', type: 'RANGED', weaponSlots: 4, armorSlots: 4, ability: 'Chain Lightning: bounces 2x', price: 30 },
-  { name: 'Knight', icon: '🏰', element: 'EARTH', type: 'MELEE', weaponSlots: 2, armorSlots: 6, ability: 'Fortify: -30% incoming damage', price: 35 },
-  { name: 'Bard', icon: '🎵', element: 'ICE', type: 'RANGED', weaponSlots: 5, armorSlots: 3, ability: 'Inspire: +15% FP for party', price: 30 },
-  { name: 'Witch Doctor', icon: '💀', element: 'DARK', type: 'RANGED', weaponSlots: 4, armorSlots: 4, ability: 'Hex: stunned mobs take 2x dmg', price: 45 },
+  { id: 'berserker',    name: 'Berserker',    icon: '🔥', element: 'FIRE',  type: 'MELEE',  weaponSlots: 6, armorSlots: 2, ability: 'Rage: +50% dmg below 30% HP',     price: 200 },
+  { id: 'assassin',    name: 'Assassin',     icon: '🗡️', element: 'DARK',  type: 'MELEE',  weaponSlots: 3, armorSlots: 5, ability: 'Shadow Strike: 3x crit on kills', price: 350 },
+  { id: 'monk',        name: 'Monk',         icon: '🥊', element: 'ICE',   type: 'MELEE',  weaponSlots: 4, armorSlots: 4, ability: 'Evasion: 25% dodge chance',        price: 250 },
+  { id: 'druid',       name: 'Druid',        icon: '🌿', element: 'EARTH', type: 'RANGED', weaponSlots: 5, armorSlots: 3, ability: 'Nature regen aura for allies',     price: 150 },
+  { id: 'warlock',     name: 'Warlock',      icon: '🔮', element: 'DARK',  type: 'RANGED', weaponSlots: 3, armorSlots: 5, ability: 'Soul Drain: +10% ATK per kill',    price: 500 },
+  { id: 'shaman',      name: 'Shaman',       icon: '⚡', element: 'FIRE',  type: 'RANGED', weaponSlots: 4, armorSlots: 4, ability: 'Chain Lightning: bounces 2x',      price: 100 },
+  { id: 'knight',      name: 'Knight',       icon: '🏰', element: 'EARTH', type: 'MELEE',  weaponSlots: 2, armorSlots: 6, ability: 'Fortify: -30% incoming damage',    price: 175 },
+  { id: 'bard',        name: 'Bard',         icon: '🎵', element: 'ICE',   type: 'RANGED', weaponSlots: 5, armorSlots: 3, ability: 'Inspire: +15% FP for party',       price: 125 },
+  { id: 'witch-doctor', name: 'Witch Doctor', icon: '💀', element: 'DARK',  type: 'RANGED', weaponSlots: 4, armorSlots: 4, ability: 'Hex: stunned mobs take 2x dmg',    price: 300 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -78,6 +81,9 @@ export class HeroShopScene implements IScene {
   private _dragActive: boolean = false;
   private _dragLastY: number = 0;
   private _wheelHandler: ((e: WheelEvent) => void) | undefined;
+
+  /** Live reference to the gold display Text node so we can update it after purchase. */
+  private _goldLabel: Text | undefined;
 
   constructor(app: Application) {
     this._app = app;
@@ -160,6 +166,22 @@ export class HeroShopScene implements IScene {
     subtitle.y = 34;
     this.container.addChild(subtitle);
 
+    // Gold balance label — right-aligned in the title bar
+    const goldLabel = new Text({
+      text: this._formatGoldLabel(),
+      style: new TextStyle({
+        fontFamily: 'Arial Black, Arial, sans-serif',
+        fontSize: 13,
+        fontWeight: 'bold',
+        fill: GOLD,
+      }),
+    });
+    goldLabel.anchor.set(1, 0.5);
+    goldLabel.x = width - 12;
+    goldLabel.y = TITLE_BAR_H / 2;
+    this.container.addChild(goldLabel);
+    this._goldLabel = goldLabel;
+
     // Back button
     const backW = 70;
     const backH = 28;
@@ -213,6 +235,7 @@ export class HeroShopScene implements IScene {
     const contentH = rows * (CARD_H + CARD_GAP);
 
     // Build cards
+    const unlocked = getUnlockedShopHeroes();
     for (let i = 0; i < LOCKED_HEROES.length; i++) {
       const hero = LOCKED_HEROES[i]!;
       const col = i % COLS;
@@ -220,7 +243,7 @@ export class HeroShopScene implements IScene {
       const cx = startX + col * (CARD_W + CARD_GAP);
       const cy = row * (CARD_H + CARD_GAP) + 4;
 
-      this._buildCard(gridContent, cx, cy, hero);
+      this._buildCard(gridContent, cx, cy, hero, unlocked.has(hero.id));
     }
 
     // Scroll setup
@@ -230,7 +253,7 @@ export class HeroShopScene implements IScene {
     }
   }
 
-  private _buildCard(parent: Container, x: number, y: number, hero: LockedHero): void {
+  private _buildCard(parent: Container, x: number, y: number, hero: LockedHero, alreadyUnlocked: boolean): void {
     const card = new Container();
     card.x = x;
     card.y = y;
@@ -374,7 +397,7 @@ export class HeroShopScene implements IScene {
 
     // Price tag
     const priceTag = new Text({
-      text: `$${hero.price}`,
+      text: `🪙 ${hero.price}g`,
       style: new TextStyle({
         fontFamily: 'Arial Black, Arial, sans-serif',
         fontSize: 18,
@@ -387,20 +410,14 @@ export class HeroShopScene implements IScene {
     priceTag.y = CARD_H - 56;
     card.addChild(priceTag);
 
-    // BUY button
+    // BUY / SELECT button
     const btnW = CARD_W - 16;
     const btnH = 28;
     const btnBg = new Graphics();
-    btnBg
-      .roundRect(8, CARD_H - 34, btnW, btnH, 5)
-      .fill(0x12121e)
-      .stroke({ color: GOLD, width: 1.5 });
-    btnBg.eventMode = 'static';
-    btnBg.cursor = 'pointer';
     card.addChild(btnBg);
 
     const btnLabel = new Text({
-      text: `BUY $${hero.price}`,
+      text: '',
       style: new TextStyle({
         fontFamily: 'Arial Black, Arial, sans-serif',
         fontSize: 11,
@@ -413,9 +430,63 @@ export class HeroShopScene implements IScene {
     btnLabel.y = CARD_H - 34 + btnH / 2;
     card.addChild(btnLabel);
 
+    // Helper: render button state
+    const _drawBtn = (state: 'select' | 'buy' | 'locked'): void => {
+      btnBg.clear();
+      if (state === 'select') {
+        btnBg.roundRect(8, CARD_H - 34, btnW, btnH, 5).fill(0x1a2e1a).stroke({ color: 0x44aa44, width: 1.5 });
+        btnLabel.text = 'SELECT';
+        btnLabel.style.fill = 0x44ee44;
+      } else if (state === 'buy') {
+        btnBg.roundRect(8, CARD_H - 34, btnW, btnH, 5).fill(0x12121e).stroke({ color: GOLD, width: 1.5 });
+        btnLabel.text = `BUY ${hero.price}g`;
+        btnLabel.style.fill = GOLD;
+      } else {
+        // not enough gold
+        btnBg.roundRect(8, CARD_H - 34, btnW, btnH, 5).fill(0x12121e).stroke({ color: 0x554422, width: 1.5 });
+        btnLabel.text = `BUY ${hero.price}g`;
+        btnLabel.style.fill = 0x886644;
+      }
+    };
+
+    // Initial state
+    let _isUnlocked = alreadyUnlocked;
+    const _refreshBtn = (): void => {
+      if (_isUnlocked) {
+        _drawBtn('select');
+      } else if (getGold() >= hero.price) {
+        _drawBtn('buy');
+      } else {
+        _drawBtn('locked');
+      }
+    };
+    _refreshBtn();
+
+    btnBg.eventMode = 'static';
+    btnBg.cursor = 'pointer';
+
     btnBg.on('pointertap', () => {
-      this._toast.show(`${hero.name} — Coming Soon!`);
+      if (_isUnlocked) {
+        this._onBack();
+        return;
+      }
+
+      if (getGold() >= hero.price) {
+        spendGold(hero.price);
+        unlockShopHero(hero.id);
+        _isUnlocked = true;
+        _refreshBtn();
+        // Update gold balance in title bar
+        if (this._goldLabel !== undefined) {
+          this._goldLabel.text = this._formatGoldLabel();
+        }
+        this._toast.show(`${hero.name} unlocked!`);
+      } else {
+        const shortfall = hero.price - getGold();
+        this._toast.show(`Need ${shortfall}g more gold`);
+      }
     });
+
     btnBg.on('pointerover', () => { btnBg.tint = 0xddddaa; });
     btnBg.on('pointerout', () => { btnBg.tint = 0xffffff; });
 
@@ -464,6 +535,10 @@ export class HeroShopScene implements IScene {
     const stopDrag = (): void => { this._dragActive = false; };
     hitArea.on('pointerup', stopDrag);
     hitArea.on('pointerupoutside', stopDrag);
+  }
+
+  private _formatGoldLabel(): string {
+    return `🪙 ${getGold()}g`;
   }
 
   private _onBack(): void {

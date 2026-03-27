@@ -349,8 +349,9 @@ export class ResultsScene implements IScene {
 
     cursorY += 20;
 
-    // ── Continue button ──────────────────────────────────────────────────────
-    this._buildContinueButton(cx, cursorY);
+    // ── Continue button — pinned to bottom of screen so it's always reachable ──
+    const btnY = Math.max(cursorY, height - CONTINUE_BTN_H - 20);
+    this._buildContinueButton(cx, btnY);
   }
 
   // -------------------------------------------------------------------------

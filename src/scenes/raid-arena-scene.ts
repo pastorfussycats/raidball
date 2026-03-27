@@ -84,7 +84,8 @@ import type { NflScoringPlay } from '../data/nfl-scoring-timeline';
 import { NFL_WEEK2_TIMELINE } from '../data/nfl-week2-timeline';
 import { NFL_WEEK3_TIMELINE } from '../data/nfl-week3-timeline';
 import { NFL_WEEK4_TIMELINE } from '../data/nfl-week4-timeline';
-import type { BossEnterEvent } from '../gameplay/raid-engine';
+import type { BossEnterEvent, QuestCompleteEvent } from '../gameplay/raid-engine';
+import { playHit, playQuestComplete, playBossRage, playBossDefeat } from '../audio/audio-manager';
 import { ResultsScene } from './results-scene';
 import type { RaidResults, RaiderResult } from './results-scene';
 import { deductEntryFee } from '../data/wallet';
@@ -644,8 +645,14 @@ export class RaidArenaScene implements IScene {
         }
       }
     };
+    // Quest / prop-bet completion
+    this._engine.onQuestComplete = (e: QuestCompleteEvent) => {
+      playQuestComplete();
+      this._pushEventFeedLine(`⚡ QUEST: ${e.title} — +${e.bonusDamage} DMG!`);
+    };
     // FP-event-driven hero attacks — fire projectile when hero attacks via NFL event
     this._engine.onHeroAttack = (e: HeroAttackEvent) => {
+      playHit();
       this._onHeroAttack(e);
     };
     // Zone flash when LARGE/MINI_BOSS attacks a zone
@@ -657,6 +664,7 @@ export class RaidArenaScene implements IScene {
       this._onBossRowAttack(e);
     };
     this._engine.onBossEnter = (e: BossEnterEvent) => {
+      playBossRage();
       this._pushEventFeedLine(`⚠️ ${e.bossName} APPROACHES!`);
       this.pushMobFeedLine(`🔥 BOSS INCOMING! 🔥`);
       this.pushMobFeedLine(`💀 ${e.bossName} enters!`);
@@ -700,6 +708,33 @@ export class RaidArenaScene implements IScene {
       targetPos.y,
       e.heroIndex < 10 ? 0xff6644 : 0x4488ff, // melee = orange, ranged = blue
     );
+  }
+
+  /** Visual flash when a mob attacks a zone. */
+  private _onMobZoneAttack(e: MobZoneAttackEvent): void {
+    const { width, height } = this._app.screen;
+    const ox = width / 2;
+    const oy = height * 0.52;
+    const platY = oy - 110;
+    const zoneW = MOB_PLATFORM_W / 3;
+    const zoneX = ox - MOB_PLATFORM_W / 2 + e.zone * zoneW;
+    const gfx = new Graphics();
+    gfx.rect(zoneX, platY - 30, zoneW, MOB_PLATFORM_H + 30).fill({ color: 0xff2222, alpha: 0.45 });
+    this._effects.addChild(gfx);
+    this._zoneFlashes.push({ gfx, age: 0, lifetime: 0.3 });
+  }
+
+  /** Visual flash when the boss does a row wave attack. */
+  private _onBossRowAttack(e: BossRowAttackEvent): void {
+    const { width, height } = this._app.screen;
+    const ox = width / 2;
+    const oy = height * 0.52;
+    const radius = e.row === 'MELEE' ? MELEE_ARC_RADIUS : RANGED_ARC_RADIUS;
+    const halfH = radius * 0.45;
+    const gfx = new Graphics();
+    gfx.rect(ox - radius, oy - halfH, radius * 2, halfH * 2).fill({ color: 0xff2222, alpha: 0.3 });
+    this._effects.addChild(gfx);
+    this._zoneFlashes.push({ gfx, age: 0, lifetime: 0.4 });
   }
 
   private _onHeroDamaged(e: HeroDamagedEvent): void {
@@ -987,6 +1022,7 @@ export class RaidArenaScene implements IScene {
   private _onRaidEnd(e: RaidEndEvent): void {
     if (this._phase === 'ENDED') return; // Guard against double-fire
     this._phase = 'ENDED';
+    if (e.outcome === 'BOSS_DEFEATED') playBossDefeat();
 
     // Clean up boss visual if still present
     if (this._bossVisual !== undefined) {
@@ -1114,6 +1150,18 @@ export class RaidArenaScene implements IScene {
       if (df.age >= df.lifetime) {
         df.gfx.destroy();
         this._deathFlashes.splice(i, 1);
+      }
+    }
+
+    // Zone and row flashes — fade out
+    for (let i = this._zoneFlashes.length - 1; i >= 0; i--) {
+      const zf = this._zoneFlashes[i];
+      if (zf === undefined) continue;
+      zf.age += deltaSeconds;
+      zf.gfx.alpha = 1 - zf.age / zf.lifetime;
+      if (zf.age >= zf.lifetime) {
+        zf.gfx.destroy();
+        this._zoneFlashes.splice(i, 1);
       }
     }
 
@@ -1675,6 +1723,7 @@ export class RaidArenaScene implements IScene {
       avgAttackMultiplier: 1.1,
       raidDurationSeconds: NFL_CLOCK_RAID_DURATION_S,
       beatIntervalSeconds: this._engine.config.beatIntervalSeconds,
+      fpToDamageFactor: DEFAULT_NFL_GENERATOR_CONFIG.fpToDamageFactor,
       bossName: this._engine.bossName,
       seed: `week-${this._loadout.week ?? 1}`,
     });
@@ -2160,7 +2209,7 @@ export class RaidArenaScene implements IScene {
   private _redZoneFeedText: Text | undefined;
 
   /** Max lines shown per display panel. */
-  private static readonly PANEL_MAX_LINES = 14;
+  private static readonly PANEL_MAX_LINES = 12;
 
   private _buildDisplayPanels(ox: number, oy: number): void {
     const panelY = oy - 200;
@@ -2169,19 +2218,22 @@ export class RaidArenaScene implements IScene {
     // --- LEFT PANEL: Arena Mob Ticker ---
     const leftX = ox - panelOffsetX;
     this._buildPanelFrame(leftX, panelY, '⚔️ ARENA FEED');
+    // Text anchored to the BOTTOM of the panel so the newest lines are always
+    // visible even on shorter screens where the panel top may be off-screen.
     const mobText = new Text({
       text: '🏟️ The arena awaits...',
       style: new TextStyle({
         fontFamily: 'Arial, sans-serif',
-        fontSize: 10,
+        fontSize: 12,
         fill: 0xddcc99,
         wordWrap: true,
         wordWrapWidth: PANEL_W - 16,
-        lineHeight: 14,
+        lineHeight: 16,
       }),
     });
+    mobText.anchor.set(0, 1);
     mobText.x = leftX - PANEL_W / 2 + 7;
-    mobText.y = panelY - PANEL_H + 8;
+    mobText.y = panelY - 10;
     this._diorama.addChild(mobText);
     this._mobFeedText = mobText;
 
@@ -2192,15 +2244,16 @@ export class RaidArenaScene implements IScene {
       text: '📺 Waiting for kickoff...',
       style: new TextStyle({
         fontFamily: 'Arial, sans-serif',
-        fontSize: 10,
+        fontSize: 12,
         fill: 0xeecc88,
         wordWrap: true,
         wordWrapWidth: PANEL_W - 16,
-        lineHeight: 14,
+        lineHeight: 16,
       }),
     });
+    rzText.anchor.set(0, 1);
     rzText.x = rightX - PANEL_W / 2 + 7;
-    rzText.y = panelY - PANEL_H + 8;
+    rzText.y = panelY - 10;
     this._diorama.addChild(rzText);
     this._redZoneFeedText = rzText;
   }

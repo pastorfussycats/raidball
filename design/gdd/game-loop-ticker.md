@@ -7,7 +7,7 @@
 
 ## Overview
 
-The Game Loop & Ticker is the heartbeat of Generational Wealth. It wraps PixiJS 8's
+The Game Loop & Ticker is the heartbeat of RaidBall. It wraps PixiJS 8's
 `Ticker` to drive all per-frame updates: movement, weapon firing, collision checks,
 spawning, and rendering. It provides delta time to all systems, enforces the 16.6ms
 frame budget, supports pause/resume (for Choice Matrix, menus), and exposes a

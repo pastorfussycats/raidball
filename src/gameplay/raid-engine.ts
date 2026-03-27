@@ -8,6 +8,7 @@
  *   design/gdd/raid-arena.md §3.4 (Dual Point System)
  *   design/gdd/raid-arena.md §3.5 (Death and Respawn)
  *   design/gdd/raidball-hero-system.md §3.3 (20-Hero Roster)
+ *   design/gdd/raidball-hero-system.md §4 (Meta Objectives / Quest Hooks + Prop Bets)
  *
  * Design contract:
  *   - ZERO PixiJS imports. Pure TypeScript simulation only.
@@ -24,6 +25,9 @@
  * engine.update(deltaSeconds); // called each frame from scene
  * ```
  */
+
+import type { QuestDefinition } from '../data/quest-pool';
+import type { PropBet } from '../data/prop-bet';
 
 // ---------------------------------------------------------------------------
 // Config types
@@ -143,6 +147,26 @@ export interface RaidEngineConfig {
    * spec: 0.5 (design/gdd/raid-arena.md §3.5)
    */
   readonly respawnHpFraction: number;
+  /**
+   * Flat bonus damage applied to the boss when a quest or prop bet resolves as
+   * a hit during _resolveBeat(). Sourced from config so designers can tune it.
+   * spec: design/gdd/raidball-hero-system.md §4 (Meta Objectives)
+   * Defaults to 0 when omitted (no bonus damage).
+   */
+  readonly questBonusDamage?: number;
+  /**
+   * Active quests for this raid session. Evaluated each beat once their
+   * conditions can be checked. Optional — omit when no quests are active.
+   * spec: design/gdd/raidball-hero-system.md §4 (Quest Hooks)
+   */
+  readonly activeQuests?: readonly QuestDefinition[];
+  /**
+   * Active prop bets for this raid session. Evaluated each beat by checking
+   * PropBet.hit (pre-resolved from real-world data). Optional — omit when no
+   * bets are selected on the loadout screen.
+   * spec: design/gdd/raidball-hero-system.md §4 (Prop Bets)
+   */
+  readonly activePropBets?: readonly PropBet[];
 }
 
 // ---------------------------------------------------------------------------
@@ -277,6 +301,12 @@ export interface RaidEndEvent {
   elapsedSeconds: number;
   totalFp: number;
   totalRp: number;
+  /**
+   * IDs of all quests that were completed during this raid.
+   * Empty array when no quests were active or none were completed.
+   * spec: design/gdd/raidball-hero-system.md §4 (Meta Objectives)
+   */
+  completedQuestIds: readonly string[];
 }
 
 /** Emitted each beat with a human-readable scoring description. */
@@ -312,6 +342,29 @@ export interface BossRowAttackEvent {
 export interface BossEnterEvent {
   /** Boss display name from RaidEngineConfig.bossName. */
   bossName: string;
+}
+
+/**
+ * Emitted when a quest or prop bet resolves as a hit during _resolveBeat().
+ * Scene subscribes to push a celebratory feed line and apply bonus damage.
+ *
+ * Quests and prop bets share this single event type — both award bonus damage
+ * and surface the same feed line treatment. The `source` field lets the scene
+ * differentiate if needed (e.g., for different colours or icons).
+ *
+ * spec: design/gdd/raidball-hero-system.md §4 (Meta Objectives / Quest Hooks + Prop Bets)
+ */
+export interface QuestCompleteEvent {
+  /** Quest or prop bet id. */
+  id: string;
+  /** Short display title (e.g. "Triple Threat" or "Allen 250+ pass yds"). */
+  title: string;
+  /** Flat bonus damage applied to the boss at the moment of resolution. */
+  bonusDamage: number;
+  /** RP bonus awarded to the player hero on resolution. */
+  rpReward: number;
+  /** Whether this came from a quest or a prop bet. */
+  source: 'QUEST' | 'PROP_BET';
 }
 
 // ---------------------------------------------------------------------------
@@ -384,6 +437,34 @@ export class RaidEngine {
   private _bossRageActive: boolean = false;
 
   // -------------------------------------------------------------------------
+  // Quest / prop-bet tracking
+  // -------------------------------------------------------------------------
+
+  /**
+   * Prop bets that have not yet been evaluated (still pending resolution).
+   * Populated from config.activePropBets at construction. Each bet is removed
+   * from this set once it fires (hit=true) or is ruled out (hit=false and
+   * evaluated). Because PropBet.hit is pre-resolved from real-world data, we
+   * fire hits as soon as the bet is evaluated on the first qualifying beat.
+   * spec: design/gdd/raidball-hero-system.md §4 (Prop Bets)
+   */
+  private _unresolvedPropBets: PropBet[];
+
+  /**
+   * Quest ids that have not yet been completed. Used to guard against
+   * double-firing the same quest multiple times across beats.
+   * spec: design/gdd/raidball-hero-system.md §4 (Quest Hooks)
+   */
+  private _unresolvedQuestIds: Set<string>;
+
+  /**
+   * Quest ids that completed during this raid. Included in RaidEndEvent so
+   * the results screen can surface them.
+   * spec: design/gdd/raidball-hero-system.md §4 (Meta Objectives)
+   */
+  private _completedQuestIds: string[] = [];
+
+  // -------------------------------------------------------------------------
   // Callbacks (scene subscribes)
   // -------------------------------------------------------------------------
 
@@ -443,6 +524,13 @@ export class RaidEngine {
    */
   public onBossEnter: ((e: BossEnterEvent) => void) | undefined;
 
+  /**
+   * Called when a quest or prop bet resolves as a hit during _resolveBeat().
+   * Scene subscribes to push a celebratory feed line.
+   * spec: design/gdd/raidball-hero-system.md §4 (Meta Objectives)
+   */
+  public onQuestComplete: ((e: QuestCompleteEvent) => void) | undefined;
+
   // -------------------------------------------------------------------------
   // Construction
   // -------------------------------------------------------------------------
@@ -458,6 +546,11 @@ export class RaidEngine {
   constructor(config: RaidEngineConfig) {
     this._cfg = config;
     this._bossHp = config.bossMaxHp;
+
+    // Initialise quest / prop-bet tracking from config
+    this._unresolvedPropBets = config.activePropBets ? [...config.activePropBets] : [];
+    this._unresolvedQuestIds = new Set(config.activeQuests?.map((q) => q.id) ?? []);
+    this._completedQuestIds = [];
 
     // Build hero state from config
     this._heroes = config.heroes.map((h) => ({
@@ -721,6 +814,77 @@ export class RaidEngine {
         }
       }
     }
+
+    // ── Quest / prop-bet evaluation ─────────────────────────────────────────
+    // Evaluate each beat so hits surface as soon as their condition is met.
+    // spec: design/gdd/raidball-hero-system.md §4 (Meta Objectives)
+
+    const bonusDmg = this._cfg.questBonusDamage ?? 0;
+
+    // Prop bets: pre-resolved from real-world data (PropBet.hit). Fire every
+    // pending bet that has hit=true on its first evaluated beat, then remove it.
+    const stillPendingBets: PropBet[] = [];
+    for (const bet of this._unresolvedPropBets) {
+      if (bet.hit) {
+        // Award RP to the player hero
+        const player = this._playerHero();
+        if (player !== undefined) {
+          player.raidPoints += bet.rpReward;
+        }
+        // Apply bonus damage to the boss
+        if (bonusDmg > 0) {
+          this._applyDamageToBoss(bonusDmg);
+        }
+        this._completedQuestIds.push(bet.id);
+        this.onQuestComplete?.({
+          id: bet.id,
+          title: bet.title,
+          bonusDamage: bonusDmg,
+          rpReward: bet.rpReward,
+          source: 'PROP_BET',
+        });
+        this.onScoreEvent?.({
+          description: `PROP BET HIT: ${bet.title} +${bet.rpReward} RP`,
+        });
+        // Consumed — do not add back to pending list
+      } else {
+        stillPendingBets.push(bet);
+      }
+    }
+    this._unresolvedPropBets = stillPendingBets;
+
+    // Quests: evaluate known condition-based quests each beat.
+    // Quests whose conditions cannot be checked at runtime are skipped here
+    // and must be resolved externally (e.g., no_respawn resolved in _endRaid).
+    if (this._unresolvedQuestIds.size > 0 && this._cfg.activeQuests !== undefined) {
+      for (const quest of this._cfg.activeQuests) {
+        if (!this._unresolvedQuestIds.has(quest.id)) continue;
+
+        const hit = this._evaluateQuest(quest.id);
+        if (hit) {
+          this._unresolvedQuestIds.delete(quest.id);
+          const player = this._playerHero();
+          if (player !== undefined) {
+            player.raidPoints += quest.rpReward;
+          }
+          if (bonusDmg > 0) {
+            this._applyDamageToBoss(bonusDmg);
+          }
+          this._completedQuestIds.push(quest.id);
+          this.onQuestComplete?.({
+            id: quest.id,
+            title: quest.title,
+            bonusDamage: bonusDmg,
+            rpReward: quest.rpReward,
+            source: 'QUEST',
+          });
+          this.onScoreEvent?.({
+            description: `QUEST COMPLETE: ${quest.title} +${quest.rpReward} RP`,
+          });
+        }
+      }
+    }
+    // ────────────────────────────────────────────────────────────────────────
 
     // Check if we need to spawn next wave
     if (this._activeMobs.length === 0 && !this._bossRageActive) {
@@ -1124,12 +1288,76 @@ export class RaidEngine {
     if (this._outcome !== 'IN_PROGRESS') return;
     this._outcome = outcome;
 
+    // ── End-of-raid quest resolution ────────────────────────────────────────
+    // Evaluate quests that can only be checked once the raid is fully over.
+    // spec: design/gdd/raidball-hero-system.md §4 (Meta Objectives)
+
+    const bonusDmg = this._cfg.questBonusDamage ?? 0;
+
+    if (this._cfg.activeQuests !== undefined) {
+      // no_respawn: complete the raid with zero hero respawns (deathCount = 0 for all)
+      if (
+        this._unresolvedQuestIds.has('no_respawn') &&
+        outcome === 'BOSS_DEFEATED' &&
+        this._heroes.every((h) => h.deathCount === 0)
+      ) {
+        const quest = this._cfg.activeQuests.find((q) => q.id === 'no_respawn');
+        if (quest !== undefined) {
+          this._unresolvedQuestIds.delete('no_respawn');
+          const player = this._playerHero();
+          if (player !== undefined) {
+            player.raidPoints += quest.rpReward;
+          }
+          this._completedQuestIds.push(quest.id);
+          this.onQuestComplete?.({
+            id: quest.id,
+            title: quest.title,
+            bonusDamage: bonusDmg,
+            rpReward: quest.rpReward,
+            source: 'QUEST',
+          });
+          this.onScoreEvent?.({
+            description: `QUEST COMPLETE: ${quest.title} +${quest.rpReward} RP`,
+          });
+        }
+      }
+
+      // speed_run: boss defeated in under 3 minutes (180 seconds)
+      if (
+        this._unresolvedQuestIds.has('speed_run') &&
+        outcome === 'BOSS_DEFEATED' &&
+        this._elapsedSeconds < 180
+      ) {
+        const quest = this._cfg.activeQuests.find((q) => q.id === 'speed_run');
+        if (quest !== undefined) {
+          this._unresolvedQuestIds.delete('speed_run');
+          const player = this._playerHero();
+          if (player !== undefined) {
+            player.raidPoints += quest.rpReward;
+          }
+          this._completedQuestIds.push(quest.id);
+          this.onQuestComplete?.({
+            id: quest.id,
+            title: quest.title,
+            bonusDamage: bonusDmg,
+            rpReward: quest.rpReward,
+            source: 'QUEST',
+          });
+          this.onScoreEvent?.({
+            description: `QUEST COMPLETE: ${quest.title} +${quest.rpReward} RP`,
+          });
+        }
+      }
+    }
+    // ────────────────────────────────────────────────────────────────────────
+
     const player = this._playerHero();
     this.onRaidEnd?.({
       outcome,
       elapsedSeconds: this._elapsedSeconds,
       totalFp: player?.fightPoints ?? 0,
       totalRp: player?.raidPoints ?? 0,
+      completedQuestIds: [...this._completedQuestIds],
     });
   }
 
@@ -1139,5 +1367,66 @@ export class RaidEngine {
 
   private _playerHero(): HeroState | undefined {
     return this._heroes.find((h) => h.isPlayer);
+  }
+
+  // -------------------------------------------------------------------------
+  // Quest condition evaluator
+  // -------------------------------------------------------------------------
+
+  /**
+   * Evaluate whether a single quest condition is currently satisfied.
+   *
+   * Only quests whose conditions can be checked at runtime (from engine state)
+   * are handled here. Quests that depend on loadout configuration (full_team,
+   * budget_20, five_stars, etc.) should be pre-resolved by the scene before
+   * the raid starts, or resolved in _endRaid for end-of-raid checks.
+   *
+   * Returns true when the condition is met for the first time, false otherwise.
+   *
+   * spec: design/gdd/raidball-hero-system.md §4 (Quest Hooks)
+   */
+  private _evaluateQuest(questId: string): boolean {
+    switch (questId) {
+      case 'survive_wave1':
+        // Wave 1 survived = we are on wave index >= 1 and at least one hero is alive
+        return (
+          this._currentWaveIndex >= 1 &&
+          this._heroes.some((h) => h.alive)
+        );
+
+      case 'kill_streak_3':
+        // Any hero has achieved a kill streak of 3+
+        return this._heroes.some((h) => h.killStreak >= 3);
+
+      case 'no_deaths_wave2':
+        // On wave 3+ (index >= 2) with zero hero deaths across the team
+        return (
+          this._currentWaveIndex >= 2 &&
+          this._heroes.every((h) => h.deathCount === 0)
+        );
+
+      case 'boss_half_hp':
+        // Boss is at or below 50% HP before wave 3 ends (wave index <= 2)
+        return (
+          this._currentWaveIndex <= 2 &&
+          this._bossHp <= this._cfg.bossMaxHp * 0.5
+        );
+
+      // Quests below depend on loadout data not visible to the engine.
+      // They are intentionally not evaluated here — the scene or results screen
+      // resolves them using LoadoutData before or after the raid.
+      case 'full_team':
+      case 'budget_20':
+      case 'five_stars':
+      case 'mixed_roster':
+      case 'no_rookies':
+      case 'speed_run':    // resolved in _endRaid via elapsed time
+      case 'no_respawn':   // resolved in _endRaid
+      case 'budget_run':   // loadout-only
+        return false;
+
+      default:
+        return false;
+    }
   }
 }

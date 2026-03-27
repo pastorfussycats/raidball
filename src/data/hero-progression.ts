@@ -122,3 +122,49 @@ export function resetAllProgression(): void {
   _store = {};
   _saveStore();
 }
+
+// ---------------------------------------------------------------------------
+// Shop hero unlock store
+// ---------------------------------------------------------------------------
+
+const SHOP_UNLOCK_KEY = 'raidball_unlocked_shop_heroes';
+
+let _shopUnlocks: Set<string> | null = null;
+
+function _loadShopUnlocks(): Set<string> {
+  if (_shopUnlocks !== null) return _shopUnlocks;
+  try {
+    const raw = localStorage.getItem(SHOP_UNLOCK_KEY);
+    const arr: unknown = raw ? JSON.parse(raw) : [];
+    _shopUnlocks = new Set(Array.isArray(arr) ? (arr as string[]) : []);
+  } catch {
+    _shopUnlocks = new Set();
+  }
+  return _shopUnlocks;
+}
+
+function _saveShopUnlocks(): void {
+  if (_shopUnlocks === null) return;
+  try {
+    localStorage.setItem(SHOP_UNLOCK_KEY, JSON.stringify([..._shopUnlocks]));
+  } catch {
+    // localStorage full or unavailable — silently fail
+  }
+}
+
+/**
+ * Returns the set of hero ids that have been purchased from the Hero Shop.
+ * Uses localStorage key 'raidball_unlocked_shop_heroes'.
+ */
+export function getUnlockedShopHeroes(): Set<string> {
+  return _loadShopUnlocks();
+}
+
+/**
+ * Marks a hero id as purchased from the Hero Shop and persists the change.
+ */
+export function unlockShopHero(id: string): void {
+  const unlocks = _loadShopUnlocks();
+  unlocks.add(id);
+  _saveShopUnlocks();
+}

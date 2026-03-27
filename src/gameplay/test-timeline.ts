@@ -11,7 +11,7 @@
  *   - Hero roster: design/gdd/raidball-hero-system.md §3.3
  *
  * Prototype HP values from task spec:
- *   - Hero HP:  50  (tuned down from spec max for fast visual testing)
+ *   - Hero HP:  300 (survivable with mob attack cadence at every 3 beats)
  *   - Small mob HP: 200
  *   - Boss HP: 2000
  *
@@ -43,7 +43,7 @@ const HERO_LABELS: readonly string[] = [
  * Slots 1–9 = AI melee heroes.
  * Slots 10–19 = AI ranged heroes.
  *
- * All heroes use task-spec HP of 50 for fast visual testing.
+ * All heroes use HP of 300 for survivable gameplay with 90s mob attack interval.
  * Attack multipliers: melee = 1.2 (front-line bonus), ranged = 1.0 baseline.
  */
 function buildHeroes(): HeroConfig[] {
@@ -53,7 +53,7 @@ function buildHeroes(): HeroConfig[] {
     heroes.push({
       index: i,
       label: HERO_LABELS[i] ?? '?',
-      maxHp: 50,
+      maxHp: 300,
       attackMultiplier: isMelee ? 1.2 : 1.0,
       isPlayer: i === 0,
     });
@@ -107,15 +107,15 @@ export const DEFAULT_RAID_CONFIG: RaidEngineConfig = {
   heroes: buildHeroes(),
   waves: PROTOTYPE_WAVES,
 
-  // Boss HP — tuned so boss takes ~100 effective beats to kill (about 15% of damage budget)
-  bossMaxHp: 8000,
+  // Boss HP — ~15% of FP damage budget (~300 dmg); boss should fall on a solid FP week
+  bossMaxHp: 1500,
 
   // Beat interval: 30 NFL-seconds per beat. 43200 / 30 = 1440 total beats.
   // At 1x: one beat every 30 real seconds. At 20x: one beat every 1.5 real seconds.
   beatIntervalSeconds: 30,
 
-  // Mob attack tick: every 30 NFL-seconds (same as beat interval)
-  mobAttackIntervalSeconds: 30,
+  // Mob attack tick: every 150 NFL-seconds (every 5 beats) — deliberate, punchy attacks
+  mobAttackIntervalSeconds: 150,
 
   // Hero base damage per beat — tuned so 20 heroes clear a 200 HP small mob
   // in roughly 2 beats for snappy visual feedback.
@@ -123,21 +123,24 @@ export const DEFAULT_RAID_CONFIG: RaidEngineConfig = {
   // 5 * 1.1 * 20 / 200 ≈ 0.55 waves cleared per beat → ~2 beats
   heroBaseDamage: 5,
 
-  // Mob HP — tuned for ~650 effective beats, ~110 hero dmg/beat = ~71k total damage
-  // Waves should absorb ~75% (53k), boss 15% (8k), overhead 10%
-  smallMobHp: 500,
-  mediumMobHp: 1200,
-  largeMobHp: 3500,
-  miniBossHp: 7000,
+  // Mob HP — calibrated for FP-driven damage (heroes attack via NFL scoring only).
+  // Typical week: ~200 total FP × factor 10 = ~2,000 total damage budget.
+  // Waves absorb ~75% (~1,500), boss ~15% (~300), overhead 10%.
+  // Scale: 1 PAT (1 FP = 10 dmg) kills a SMALL, 1 TD (6 FP = 60 dmg) kills a MEDIUM.
+  smallMobHp: 50,
+  mediumMobHp: 100,
+  largeMobHp: 250,
+  miniBossHp: 600,
 
-  // Mob attack damage per tick
-  smallMobDamage: 2,
-  mediumDamage: 5,
-  largeDamage: 12,
-  miniBossDamage: 25,
+  // Mob attack damage per tick — heroes have 300 HP, attacks every 150 NFL-seconds.
+  // A mini-boss needs ~6 attacks to threaten a hero; death is avoidable via good weeks.
+  smallMobDamage: 5,
+  mediumDamage: 12,
+  largeDamage: 25,
+  miniBossDamage: 50,
 
   // Boss rage damage per tick
-  bossDamagePerTick: 10,
+  bossDamagePerTick: 20,
 
   // RP awards per kill
   rpKillSmall: 5,
